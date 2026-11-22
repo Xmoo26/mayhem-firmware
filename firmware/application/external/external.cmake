@@ -475,6 +475,12 @@ set(EXTCPPSRC
 	#lte_rx
 	external/lte_rx/main.cpp
 	external/lte_rx/ui_lte_rx.cpp
+
+	#lrpt_rx
+	external/lrpt_rx/main.cpp
+	external/lrpt_rx/ui_lrpt_rx.cpp
+	external/lrpt_rx/lrpt_decoder.cpp
+	external/lrpt_rx/lrpt_deinterleaver.cpp
 )
 
 set(EXTAPPLIST
@@ -589,6 +595,7 @@ set(EXTAPPLIST
 	dab_rx
 	gsm_rx
 	lte_rx
+	lrpt_rx
 )
 
 

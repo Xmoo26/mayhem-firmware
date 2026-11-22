@@ -129,9 +129,10 @@ MEMORY
     ram_external_app_wspr_rx               (rwx) : org = 0xAE180000, len = 32k
     ram_external_app_fileshare             (rwx) : org = 0xAE190000, len = 32k
     ram_external_app_dab_rx                (rwx) : org = 0xAE1A0000, len = 32k
-    ram_external_app_odid_rx               (rwx) : org = 0xAE1B0000, len = 32k
+    ram_external_app_lrpt_rx               (rwx) : org = 0xAE1B0000, len = 32k
     ram_external_app_gsm_rx                (rwx) : org = 0xAE1C0000, len = 32k
     ram_external_app_lte_rx                (rwx) : org = 0xAE1D0000, len = 32k
+    ram_external_app_odid_rx               (rwx) : org = 0xAE1E0000, len = 32k
 }
 
 SECTIONS
@@ -772,11 +773,11 @@ SECTIONS
         */external/dab_rx/*(*ui*external_app*dab_rx*);
     } > ram_external_app_dab_rx
 
-    .external_app_odid_rx : ALIGN(4) SUBALIGN(4)
+    .external_app_lrpt_rx : ALIGN(4) SUBALIGN(4)
     {
-        KEEP(*(.external_app.app_odid_rx.application_information));
-        */external/odid_rx/*(*ui*external_app*odid_rx*);
-    } > ram_external_app_odid_rx
+        KEEP(*(.external_app.app_lrpt_rx.application_information));
+        */external/lrpt_rx/*(*ui*external_app*lrpt_rx*);
+    } > ram_external_app_lrpt_rx
 
     .external_app_gsm_rx : ALIGN(4) SUBALIGN(4)
     {
@@ -789,4 +790,10 @@ SECTIONS
         KEEP(*(.external_app.app_lte_rx.application_information));
         */external/lte_rx/*(*ui*external_app*lte_rx*);
     } > ram_external_app_lte_rx
+
+    .external_app_odid_rx : ALIGN(4) SUBALIGN(4)
+    {
+        KEEP(*(.external_app.app_odid_rx.application_information));
+        */external/odid_rx/*(*ui*external_app*odid_rx*);
+    } > ram_external_app_odid_rx
 }

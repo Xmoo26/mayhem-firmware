@@ -989,6 +989,13 @@ set(MODE_CPPSRC
 DeclareTargets(PLTE lte_rx)
 
 set(MODE_FLAGS "-O3")
+### Meteor LRPT Rx
+
+set(MODE_CPPSRC
+	proc_lrpt_rx.cpp
+	lrpt_demod.cpp
+)
+DeclareTargets(PLRP lrpt_rx)
 
 
 set(MODE_CPPSRC
