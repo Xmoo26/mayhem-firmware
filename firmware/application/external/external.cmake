@@ -446,6 +446,12 @@ set(EXTCPPSRC
 	external/horus_rx/main.cpp
 	external/horus_rx/ui_horus_rx.cpp
 	external/horus_rx/horus_v3.cpp
+
+	#lrpt_rx
+	external/lrpt_rx/main.cpp
+	external/lrpt_rx/ui_lrpt_rx.cpp
+	external/lrpt_rx/lrpt_decoder.cpp
+	external/lrpt_rx/lrpt_deinterleaver.cpp
 )
 
 set(EXTAPPLIST
@@ -554,6 +560,7 @@ set(EXTAPPLIST
 	vdl2_rx
 	subghz_chat
 	horus_rx
+	lrpt_rx
 )
 
 
