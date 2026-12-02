@@ -114,7 +114,7 @@ class AacLcDecoder {
 #endif
 
     struct Ics {
-        const uint16_t* swb_offset;
+        const uint8_t* swb_offset; /* band edges / 4 */
         uint8_t window_sequence;
         uint8_t window_shape;
         uint8_t max_sfb;
@@ -131,6 +131,8 @@ class AacLcDecoder {
 #ifdef PRALINE
         TnsFilter tns_filt[kAacMaxTnsFilters];
 #endif
+
+        uint16_t swb(size_t i) const { return static_cast<uint16_t>(swb_offset[i] << 2); }
 
         size_t band_index(uint8_t g, uint8_t sfb) const {
             return static_cast<size_t>(g) * num_swb + sfb;
