@@ -267,14 +267,14 @@ struct MscSchedule {
     bool valid;
 };
 
-/* At most two CIF symbols: an 84 CU subchannel over three decodes about half
- * its audio units on the device; the worker cannot carry the extra transform. */
+/* TEST: three CIF symbols allowed, to measure whether the worker now carries
+ * the extra transform (it lost about half the audio units before). */
 constexpr bool subchannel_placement_ok(uint16_t start_cu, uint16_t size_cu) {
     if (size_cu == 0)
         return false;
     const uint32_t first = static_cast<uint32_t>(start_cu) * 64u / 3072u;
     const uint32_t last = (static_cast<uint32_t>(start_cu + size_cu) * 64u - 1u) / 3072u;
-    return last - first + 1u <= 2;
+    return last - first + 1u <= 3;
 }
 
 /* CIF symbol (index - 4) % 18 holds coded bits [3072 i, 3072 (i + 1)) of its
