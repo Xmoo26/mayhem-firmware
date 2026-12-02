@@ -300,18 +300,20 @@ class AudioRing {
      * ~12 dB more image rejection than linear. The run loop is a fast path that
      * must match the per-sample step below. */
     void render(uint32_t* out, size_t n) {
+#ifdef PRALINE
         if (factor_ == 3 || phase_ != 0) {
             render3(out, n);
             return;
         }
+#endif
         const uint32_t written = written_;
         uint32_t read = read_;
         uint32_t pos = pos_;
         int32_t gain = gain_, last = last_;
         bool dry = false;
         const int16_t* frame = storage_ + (read % kSlots) * kCore;
-        uint32_t* const end = out + (n & ~size_t(1));
 #ifdef PRALINE
+        uint32_t* const end = out + (n & ~size_t(1));
         int32_t d0 = d0_, d1 = d1_, d2 = d2_, d3 = d3_;
 
         while (out != end) {
@@ -372,32 +374,43 @@ class AudioRing {
         d2_ = d2;
         d3_ = d3;
 #else
-        int32_t prev = d0_;
-        while (out != end) {
-            int32_t c;
-            if (read != written) {
-                const int32_t s = frame[pos];
-                if (++pos == kCore) {
-                    pos = 0;
-                    ++read;
-                    frame = storage_ + (read % kSlots) * kCore;
+        /* One loop for both factors, linear between core samples: smaller
+         * than a cubic path per factor. */
+        const int32_t factor = factor_ == 3 ? 3 : 2;
+        int32_t prev = d0_, cur = d1_;
+        int32_t phase = phase_;
+        for (size_t i = 0; i < n; i++) {
+            if (phase == 0) {
+                int32_t c;
+                if (read != written) {
+                    const int32_t s = frame[pos];
+                    if (++pos == kCore) {
+                        pos = 0;
+                        ++read;
+                        frame = storage_ + (read % kSlots) * kCore;
+                    }
+                    last = s;
+                    if (gain < kFade)
+                        ++gain;
+                    c = (s * gain) >> kFadeShift;
+                } else {
+                    dry = true;
+                    if (gain > 0)
+                        --gain;
+                    c = (last * gain) >> kFadeShift;
                 }
-                last = s;
-                if (gain < kFade)
-                    ++gain;
-                c = (s * gain) >> kFadeShift;
+                prev = cur;
+                cur = c;
+                out[i] = pack(prev);
             } else {
-                dry = true;
-                if (gain > 0)
-                    --gain;
-                c = (last * gain) >> kFadeShift;
+                out[i] = pack(prev + (cur - prev) * phase / factor);
             }
-            out[0] = pack(prev);
-            out[1] = pack((prev + c) >> 1);
-            out += 2;
-            prev = c;
+            if (++phase >= factor)
+                phase = 0;
         }
         d0_ = prev;
+        d1_ = cur;
+        phase_ = static_cast<uint8_t>(phase);
 #endif
 
         read_ = read;
@@ -408,6 +421,7 @@ class AudioRing {
             dry_transfers_ = dry_transfers_ + 1;
     }
 
+#ifdef PRALINE
     /* Three outputs per core sample: the sample itself, then cubic Lagrange at
      * 1/3 and 2/3 between it and the next (-5, 60, 30, -4 over 81), in 1024ths. The phase carries over
      * calls, as a transfer is no multiple of three. */
@@ -467,6 +481,7 @@ class AudioRing {
         if (dry)
             dry_transfers_ = dry_transfers_ + 1;
     }
+#endif
 
     static uint32_t pack(int32_t v) {
         return uint32_t(uint16_t(v)) * 0x00010001u;
