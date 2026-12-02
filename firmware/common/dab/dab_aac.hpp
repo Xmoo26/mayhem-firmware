@@ -58,7 +58,8 @@ class AacLcDecoder {
      * 512 B), fitting exactly in the receiver's 8 KB FFT buffer. */
     static constexpr size_t kScratchFloats = 2048;
 
-    /* `sample_rate` is the *core* rate: 24000 for a 48 kHz service with SBR. */
+    /* `sample_rate` is the *core* rate: 24000 for a 48 kHz service with SBR,
+     * 16000 for a 32 kHz one. */
     bool configure(uint32_t sample_rate, uint8_t channels, float* scratch, size_t scratch_floats);
 
     /* `pcm` holds kAacFrameLength. Returns samples written: zero for a rejected
@@ -152,6 +153,7 @@ class AacLcDecoder {
     void filterbank(const Ics& ics, int16_t* pcm);
 
     bool configured_;
+    bool rate16_;
     bool primed_;
     uint8_t error_;
     uint8_t prev_window_shape_;
