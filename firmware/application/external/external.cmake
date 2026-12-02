@@ -452,6 +452,13 @@ set(EXTCPPSRC
 	external/lrpt_rx/ui_lrpt_rx.cpp
 	external/lrpt_rx/lrpt_decoder.cpp
 	external/lrpt_rx/lrpt_deinterleaver.cpp
+
+	#dab_rx: see the size check below
+	external/dab_rx/main.cpp
+	external/dab_rx/ui_dab.cpp
+	external/dab_rx/dab_si.cpp
+	external/dab_rx/dab_pad.cpp
+	${COMMON}/dab/dab_common.cpp
 )
 
 set(EXTAPPLIST
@@ -561,8 +568,14 @@ set(EXTAPPLIST
 	subghz_chat
 	horus_rx
 	lrpt_rx
+	dab_rx
 )
 
+
+# On non-PRALINE targets, PAD/DLS is omitted to fit the 40 KB m4_code bank.
+if(NOT BOARD STREQUAL "PRALINE")
+	list(REMOVE_ITEM EXTCPPSRC external/dab_rx/dab_pad.cpp)
+endif()
 
 # External apps are linked into application.elf and sorted into their own regions by
 # section name (see external_tier*.ld). GCC's interprocedural passes can give an app
