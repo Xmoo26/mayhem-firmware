@@ -956,7 +956,12 @@ float imdct_second_half(const Cplx* z, size_t half, size_t i) {
     return (j & 1u) ? z[n4 - 1 - m].re : -z[m].im;
 }
 
-inline int16_t float_to_pcm16(float v) {
+#ifdef PRALINE
+DAB_AAC_INLINE
+#else
+inline
+#endif
+int16_t float_to_pcm16(float v) {
     if (v > 32767.0f)
         v = 32767.0f;
     else if (v < -32768.0f)
@@ -969,6 +974,9 @@ inline int16_t float_to_pcm16(float v) {
 /* Rising-half window in Q15 units (0..32768): Sine linearly interpolated from
  * kCosQuadrantQ15 (-88 dB, <1.4 LSB); KBD linearly interpolated from stride-16
  * (long, -70 dB) / stride-2 (short, -67 dB) knots. */
+#ifdef PRALINE
+DAB_AAC_INLINE
+#endif
 float window_val(uint8_t shape, bool is_short, size_t i) {
     if (!shape) {
         if (is_short)

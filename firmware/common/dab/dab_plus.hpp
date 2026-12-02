@@ -60,12 +60,12 @@ class ReedSolomon {
     uint8_t log_[256];
 
 #ifdef PRALINE
-    uint8_t mul(uint8_t a, uint8_t b) const {
+    __attribute__((always_inline)) uint8_t mul(uint8_t a, uint8_t b) const {
         if (a == 0 || b == 0)
             return 0;
         return exp_[log_[a] + log_[b]];
     }
-    uint8_t div(uint8_t a, uint8_t b) const {
+    __attribute__((always_inline)) uint8_t div(uint8_t a, uint8_t b) const {
         if (a == 0)
             return 0;
         return exp_[log_[a] + 255 - log_[b]];

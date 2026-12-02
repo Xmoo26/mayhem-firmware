@@ -457,6 +457,9 @@ bool fill_keep(uint32_t vector, uint8_t keep[8]) {
     return true;
 }
 
+#ifdef PRALINE
+__attribute__((always_inline))
+#endif
 inline uint16_t fetch_step_3bit(const uint8_t* run, size_t code, uint8_t keep) {
     static constexpr uint16_t kMask[5] = {0x0000u, 0x000Fu, 0x00FFu, 0x0FFFu, 0xFFFFu};
     const size_t bit = code * 3;
