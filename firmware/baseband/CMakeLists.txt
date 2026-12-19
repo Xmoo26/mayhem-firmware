@@ -588,6 +588,22 @@ if(FLASH_TIER GREATER_EQUAL 2)
 	set(add_to_firmware FALSE)
 endif()
 
+### DMR Voice
+
+set(MODE_CPPSRC
+	proc_dmr_voice.cpp
+	dmr/dmr_phy.cpp
+	dmr/dmr_proto.cpp
+	dmr/dmr_vocoder.cpp
+	dmr/dmr_vocoder_asm.S
+)
+set(MODE_FLAGS "-Os -falign-functions=2 -fno-inline-small-functions -fmerge-all-constants -fno-align-loops -fno-align-jumps -fno-align-labels")
+DeclareTargets(PDVO dmr_voice)
+# External-only image with a ~2.4 KiB UI; allow it to use the full m4_code bank
+# while export_external_apps.py strictly enforces UI + PDVO <= M4_CODE_SIZE.
+target_link_options(baseband_dmr_voice.elf PRIVATE -Wl,--defsym=LD_M4_FLASH_LEN=${M4_CODE_SIZE})
+set(MODE_FLAGS "-O3")
+
 
 ### VOR TX
 

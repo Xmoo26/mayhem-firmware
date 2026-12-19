@@ -232,6 +232,8 @@ class Message {
         LrptRxStatus = 166,
         LrptRxFrame = 167,
         LrptRxBlock = 168,
+        DmrVoiceConfigure = 169,
+        DmrVoiceStatus = 170,
         MAX
     };
 
@@ -3146,4 +3148,26 @@ struct GpsTxStatusMessage : public Message {
     uint8_t active_svs{0u};
     uint8_t sf_num{1u};
 };
+
+// Retune/reset and receive status for the DMR Voice application.
+class DmrVoiceConfigureMessage : public Message {
+   public:
+    DmrVoiceConfigureMessage()
+        : Message{ID::DmrVoiceConfigure} {}
+};
+class DmrVoiceStatusMessage : public Message {
+   public:
+    DmrVoiceStatusMessage()
+        : Message{ID::DmrVoiceStatus} {}
+    uint32_t source_id = 0;
+    uint32_t destination_id = 0;
+    int16_t color_code = -1;
+    uint8_t kind = 0;
+    bool recent = false;
+    bool ready = false;
+    bool ids_valid = false;
+    bool private_call = false;
+    bool audio_active = false;
+};
+
 #endif /*__MESSAGE_H__*/
